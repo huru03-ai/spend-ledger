@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.huru03ai.spendledger",
+  "appName": "생활비 가계부",
+  "webDir": "www",
+  "server": {
+    "url": "https://huru03-ai.github.io/spend-ledger/",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#ffffff",
+    "adjustMarginsForEdgeToEdge": "disable"
+  }
+}
