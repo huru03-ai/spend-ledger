@@ -177,6 +177,7 @@ header .top{display:flex;align-items:center;justify-content:space-between;paddin
       <div class="row2"><button class="ghost" id="rNo">취소</button><button class="danger" id="rYes">모두 지우기</button></div>
     </div>
     <div class="hint" style="padding:4px 0 20px">기록은 이 휴대폰 안에 자동으로 저장돼요. 폰을 바꾸기 전에는 꼭 백업 복사를 해두세요.</div>
+    <div class="hint" style="padding-bottom:20px">앱 버전 <b id="appVer"></b></div>
   </div>
 </div>
 </section>
@@ -479,6 +480,18 @@ function saveSettings(){
   if(db)Promise.resolve().then(()=>db.doc(setPath).set({cards:S.cards,def:S.def,hide:hid()})).catch(()=>status('결제수단 저장이 안 됐어요'));
 }
 renderAll();
+/* ---------- 버전: 새 버전이 올라와 있으면 바로 새로고침 ---------- */
+const APPV='1224.1206';
+$('appVer').textContent=APPV;
+async function checkVer(){
+  try{
+    const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const v=(await r.text()).trim();
+    if(v&&v!==APPV&&sessionStorage.getItem('triedV')!==v){sessionStorage.setItem('triedV',v);location.replace(location.pathname+'?v='+encodeURIComponent(v))}
+  }catch(e){}
+}
+checkVer();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVer()});
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
