@@ -396,12 +396,9 @@ document.querySelectorAll('.dim').forEach(d=>d.addEventListener('click',e=>{if(e
 /* ---------- 더보기 ---------- */
 const msg=t=>{$('moreMsg').textContent=t||''};
 function drawPayList(){
-  const off=FIXED.filter(f=>hid().includes(f.id));
   $('payList').innerHTML=pays().map(p=>`<div class="pr">${badge(p)}<span class="nm">${esc(p.name)}</span>
     <button type="button" class="star${p.id===S.def?' def':''}" data-def="${esc(p.id)}">${p.id===S.def?'대표':'대표로'}</button>
     <button type="button" class="del" data-delc="${esc(p.id)}" aria-label="${esc(p.name)} 빼기">✕</button></div>`).join('')+
-    off.map(p=>`<div class="pr" style="opacity:.55">${badge(p)}<span class="nm">${esc(p.name)} (뺌)</span>
-    <button type="button" class="star" data-showf="${esc(p.id)}">다시 쓰기</button><span style="width:46px"></span></div>`).join('')+
     '<div class="hint" id="payWarn" style="color:var(--red)"></div>';
 }
 $('tPay').onclick=()=>{drawPayList();$('pDim').hidden=false};
@@ -412,7 +409,6 @@ $('payList').addEventListener('click',e=>{
     if(pays().length<=1){drawPayList();$('payWarn').textContent='결제수단은 하나는 남아 있어야 해요.';return}
     if(FIXED.some(f=>f.id===id))S.hide=[...hid(),id];else S.cards=S.cards.filter(c=>c.id!==id);
     if(S.def===id)S.def=pays()[0].id;saveSettings()}
-  if(b.dataset.showf){S.hide=hid().filter(x=>x!==b.dataset.showf);saveSettings()}
   drawPayList();
 });
 $('cAdd').onclick=()=>{
