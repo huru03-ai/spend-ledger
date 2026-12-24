@@ -347,9 +347,31 @@ function renderAll(){renderHead();renderCal();renderDay()}
 
 /* ---------- 옆으로 넘기기 ---------- */
 const pager=$('pager'),tabs=[...document.querySelectorAll('nav button')];
-const go=i=>pager.scrollTo({left:i*pager.clientWidth});
+let tab=0;
+const go=i=>{tab=i;pager.scrollTo({left:i*pager.clientWidth});syncHist()};
 tabs.forEach(b=>b.onclick=()=>go(+b.dataset.p));
-pager.addEventListener('scroll',()=>{const i=Math.round(pager.scrollLeft/pager.clientWidth);tabs.forEach((b,j)=>b.classList.toggle('on',i===j))},{passive:true});
+pager.addEventListener('scroll',()=>{const i=Math.round(pager.scrollLeft/pager.clientWidth);tabs.forEach((b,j)=>b.classList.toggle('on',i===j));if(i!==tab){tab=i;syncHist()}},{passive:true});
+
+/* ---------- 뒤로가기: 창 닫기 → 내역으로 → 그다음에 앱 종료 ---------- */
+let pushed=false,ignorePop=false;
+const dims=()=>[...document.querySelectorAll('.dim')].filter(d=>!d.hidden);
+const isOpen=()=>dims().length>0||tab>0;
+function syncHist(){
+  if(isOpen()&&!pushed){history.pushState({sl:1},'');pushed=true}
+  else if(!isOpen()&&pushed){pushed=false;ignorePop=true;history.back()}
+}
+addEventListener('popstate',()=>{
+  if(ignorePop){ignorePop=false;return}
+  pushed=false;
+  const open=dims();
+  if(open.length){
+    const d=open[open.length-1];
+    if(d.id==='wDim'&&menuOpen){menuOpen=false;drawMenu();drawPayBtn()}
+    else{d.hidden=true;if(d.id==='wDim')editId=null}
+  }else if(tab>0){tab=0;pager.scrollTo({left:0})}
+  syncHist();
+});
+new MutationObserver(()=>syncHist()).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const i=Math.round(pager.scrollLeft/pager.clientWidth);if(e.key==='ArrowRight')go(Math.min(1,i+1));if(e.key==='ArrowLeft')go(Math.max(0,i-1))});
 
 /* ---------- 적기 창 ---------- */
